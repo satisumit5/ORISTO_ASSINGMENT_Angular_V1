@@ -1,0 +1,186 @@
+<div class="dashboard-container">
+  <!-- Stats Cards -->
+  <div class="stats-grid" *ngIf="!loading && tasks.length > 0">
+    <div class="stat-card">
+      <div class="stat-icon">📊</div>
+      <div class="stat-content">
+        <div class="stat-number">{{ tasks.length }}</div>
+        <div class="stat-label">Total Tasks</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">✅</div>
+      <div class="stat-content">
+        <div class="stat-number">{{ getTaskCountByStatus('Completed') }}</div>
+        <div class="stat-label">Completed</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🔄</div>
+      <div class="stat-content">
+        <div class="stat-number">{{ getTaskCountByStatus('In Progress') }}</div>
+        <div class="stat-label">In Progress</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">⏳</div>
+      <div class="stat-content">
+        <div class="stat-number">{{ getTaskCountByStatus('Pending') }}</div>
+        <div class="stat-label">Pending</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Card -->
+  <div class="content-card">
+    <div class="card-header">
+      <div class="header-content">
+        <h1 class="card-title">📋 Task Management Dashboard</h1>
+        <p class="card-subtitle">Manage and track your tasks efficiently</p>
+      </div>
+      <div class="header-actions">
+        <button (click)="create()" class="btn btn-success btn-lg">
+          <span class="btn-icon">➕</span>
+          New Task
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="error" class="alert alert-error">
+      <span class="alert-icon">⚠️</span>
+      <div class="alert-content">
+        <strong>Error:</strong> {{ error }}
+      </div>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="filters-section">
+      <div class="search-group">
+        <div class="search-input-wrapper">
+          <span class="search-icon">🔍</span>
+          <input
+            [(ngModel)]="search"
+            placeholder="Search tasks by title, description, or creator..."
+            class="search-input"
+            (keyup.enter)="load()"
+          />
+        </div>
+        <button (click)="load()" class="btn btn-primary">
+          <span class="btn-icon">🔍</span>
+          Search
+        </button>
+        <button (click)="clearSearch()" class="btn btn-secondary" *ngIf="search">
+          <span class="btn-icon">❌</span>
+          Clear
+        </button>
+      </div>
+
+      <div class="filter-group">
+        <select [(ngModel)]="statusFilter" (change)="applyFilters()" class="filter-select">
+          <option value="">All Statuses</option>
+          <option value="Pending">⏳ Pending</option>
+          <option value="In Progress">🔄 In Progress</option>
+          <option value="Completed">✅ Completed</option>
+          <option value="On Hold">⏸️ On Hold</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-state">
+      <div class="loading-spinner"></div>
+      <p>Loading your tasks...</p>
+    </div>
+
+    <!-- Tasks Table -->
+    <div *ngIf="!loading && filteredTasks.length > 0" class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="col-title">
+              <span class="col-icon">📝</span>
+              Task Title
+            </th>
+            <th class="col-status">
+              <span class="col-icon">📊</span>
+              Status
+            </th>
+            <th class="col-date">
+              <span class="col-icon">📅</span>
+              Due Date
+            </th>
+            <th class="col-creator">
+              <span class="col-icon">👤</span>
+              Created By
+            </th>
+            <th class="col-actions">
+              <span class="col-icon">⚙️</span>
+              Actions
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let task of filteredTasks; trackBy: trackByTaskId" class="task-row">
+            <td class="col-title">
+              <div class="task-info">
+                <div class="task-title" (click)="view(task.taskId)">
+                  {{ task.taskTitle }}
+                </div>
+                <div class="task-description" *ngIf="task.taskDescription">
+                  {{ task.taskDescription | slice:0:50 }}{{ task.taskDescription.length > 50 ? '...' : '' }}
+                </div>
+              </div>
+            </td>
+            <td class="col-status">
+              <span class="status-badge" [ngClass]="getStatusClass(task.taskStatus)">
+                {{ task.taskStatus || 'Unknown' }}
+              </span>
+            </td>
+            <td class="col-date">
+              <div class="date-info">
+                <span class="date-value">{{ task.taskDueDate ? (task.taskDueDate | slice:0:10) : '-' }}</span>
+                <span class="date-status" [class.overdue]="isOverdue(task.taskDueDate)" *ngIf="task.taskDueDate">
+                  {{ isOverdue(task.taskDueDate) ? 'Overdue' : '' }}
+                </span>
+              </div>
+            </td>
+            <td class="col-creator">
+              <div class="creator-info">
+                <span class="creator-name">{{ task.createdBy_Name || '-' }}</span>
+                <span class="creator-date" *ngIf="task.createdOn">
+                  {{ task.createdOn | slice:0:10 }}
+                </span>
+              </div>
+            </td>
+            <td class="col-actions">
+              <div class="action-buttons">
+                <button (click)="view(task.taskId)" class="btn btn-info btn-sm" title="View Details">
+                  <span class="btn-icon">👁️</span>
+                </button>
+                <button (click)="edit(task.taskId)" class="btn btn-primary btn-sm" title="Edit Task">
+                  <span class="btn-icon">✏️</span>
+                </button>
+                <button (click)="deleteItem(task.taskId)" class="btn btn-danger btn-sm" title="Delete Task">
+                  <span class="btn-icon">🗑️</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading && filteredTasks.length === 0" class="empty-state">
+      <div class="empty-icon">📭</div>
+      <h3 class="empty-title">No tasks found</h3>
+      <p class="empty-message">
+        {{ search || statusFilter ? 'Try adjusting your search or filters.' : 'Create your first task to get started!' }}
+      </p>
+      <button (click)="create()" class="btn btn-success btn-lg">
+        <span class="btn-icon">➕</span>
+        Create Your First Task
+      </button>
+    </div>
+  </div>
+</div>

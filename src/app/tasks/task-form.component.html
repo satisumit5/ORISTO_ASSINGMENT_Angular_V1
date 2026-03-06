@@ -1,0 +1,119 @@
+<div class="form-container">
+  <div class="form-card">
+    <div class="form-header">
+      <div class="form-icon">
+        {{ isEdit ? '✏️' : '➕' }}
+      </div>
+      <div class="form-title-section">
+        <h1 class="form-title">{{ isEdit ? 'Edit Task' : 'Create New Task' }}</h1>
+        <p class="form-subtitle">
+          {{ isEdit ? 'Update task information and details' : 'Fill in the details to create a new task' }}
+        </p>
+      </div>
+    </div>
+
+    <div *ngIf="error" class="alert alert-error">
+      <span class="alert-icon">⚠️</span>
+      <div class="alert-content">
+        <strong>Error:</strong> {{ error }}
+      </div>
+    </div>
+
+    <form (ngSubmit)="save()" class="task-form">
+      <div class="form-section">
+        <h3 class="section-title">📝 Basic Information</h3>
+
+        <div class="form-row">
+          <div class="form-group full-width">
+            <label class="form-label required">
+              <span class="label-icon">📋</span>
+              Task Title
+            </label>
+            <input
+              [(ngModel)]="model.taskTitle"
+              name="taskTitle"
+              placeholder="Enter a clear, descriptive title for your task"
+              class="form-input"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group full-width">
+            <label class="form-label">
+              <span class="label-icon">📖</span>
+              Description
+            </label>
+            <textarea
+              [(ngModel)]="model.taskDescription"
+              name="taskDescription"
+              placeholder="Provide detailed information about this task..."
+              class="form-textarea"
+              rows="4"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3 class="section-title">⚙️ Task Details</h3>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">
+              <span class="label-icon">📅</span>
+              Due Date
+            </label>
+            <input
+              type="date"
+              [(ngModel)]="model.taskDueDate"
+              name="taskDueDate"
+              class="form-input"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label required">
+              <span class="label-icon">📊</span>
+              Status
+            </label>
+            <select [(ngModel)]="model.taskStatus" name="taskStatus" class="form-select">
+              <option value="Pending">⏳ Pending</option>
+              <option value="In Progress">🔄 In Progress</option>
+              <option value="Completed">✅ Completed</option>
+              <option value="On Hold">⏸️ On Hold</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group full-width">
+            <label class="form-label">
+              <span class="label-icon">💬</span>
+              Remarks
+            </label>
+            <textarea
+              [(ngModel)]="model.taskRemarks"
+              name="taskRemarks"
+              placeholder="Add any additional notes or remarks..."
+              class="form-textarea"
+              rows="3"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" (click)="cancel()" class="btn btn-secondary">
+          <span class="btn-icon">❌</span>
+          Cancel
+        </button>
+        <button type="submit" [disabled]="!isValid() || loading" class="btn btn-success btn-lg">
+          <span class="btn-icon">{{ loading ? '⏳' : '💾' }}</span>
+          {{ loading ? 'Saving...' : (isEdit ? 'Update Task' : 'Create Task') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
